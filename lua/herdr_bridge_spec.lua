@@ -19,7 +19,14 @@ cases.state_rejects_unknown = function(check)
 end
 
 cases.seq_is_clock_seeded = function(check)
-  check.eq(t.next_seq(0, 1000), 1000000, "first report seeds from the clock")
+  check.eq(t.next_seq(0, 1000), 1000, "first report seeds from the millisecond clock")
+end
+
+cases.seq_default_seeds_from_wall_clock_ms = function(check)
+  local before = os.time() * 1000
+  local seq = t.next_seq(0)
+  local after = os.time() * 1000
+  check.is(seq >= before and seq <= after + 1000, true, "seed is in milliseconds, not seconds")
 end
 
 cases.seq_never_repeats_inside_one_millisecond = function(check)
@@ -56,19 +63,48 @@ cases.title_is_nil_when_empty = function(check)
   check.eq(t.normalize_title(7), nil)
 end
 
-cases.title_caps_at_eighty_cells = function(check)
+cases.title_caps_at_eighty_characters = function(check)
   local long = t.normalize_title(string.rep("x", 200))
   check.eq(#long, 80, "herdr stores 80 characters at most")
 end
 
-cases.title_cap_keeps_utf8_whole = function(check)
-  -- 41 two-byte characters: byte 80 lands on a continuation byte.
-  local long = t.normalize_title(string.rep("\u{e9}", 60))
-  check.eq(#long <= 80, true, "under the cap")
+cases.title_cap_counts_characters_not_bytes = function(check)
+  -- 100 two-byte characters: 80 characters stay whole, not 40.
+  local long = t.normalize_title(string.rep("\u{e9}", 100))
+  check.eq(#long, 160, "80 characters of two bytes each")
   local utf8 = rawget(_G, "utf8")
   if utf8 and utf8.len then
-    check.is(utf8.len(long) ~= nil, true, "still valid UTF-8")
+    check.is(utf8.len(long) == 80, true, "80 characters and still valid UTF-8")
   end
+end
+
+cases.title_cap_handles_four_byte_characters = function(check)
+  local long = t.normalize_title(string.rep("\u{1F600}", 100))
+  check.eq(#long, 320, "80 characters of four bytes each")
+  local utf8 = rawget(_G, "utf8")
+  if utf8 and utf8.len then
+    check.is(utf8.len(long) == 80, true, "80 characters and still valid UTF-8")
+  end
+end
+
+cases.title_cap_trims_after_cutting = function(check)
+  -- Herdr takes 80 characters and trims again, so the space at 80 is dropped.
+  local title = string.rep("x", 79) .. " " .. string.rep("y", 20)
+  check.eq(t.normalize_title(title), string.rep("x", 79))
+end
+
+cases.placeholder_title_is_not_reported = function(check)
+  check.eq(t.display_title("New session"), nil, "display_title drops the placeholder")
+  check.eq(t.display_title("  New session  "), nil, "after normalization too")
+  check.eq(t.display_title("New session\194\160"), nil, "including a Unicode trailing blank")
+  check.eq(t.display_title("new session"), "new session", "only the exact placeholder")
+  check.eq(t.display_title("refactor auth"), "refactor auth")
+end
+
+cases.title_key_distinguishes_absent_from_text = function(check)
+  check.is(t.title_key(nil, nil) ~= t.title_key("nil", nil), true, "a nil title is not the word nil")
+  check.is(t.title_key("a", nil) ~= t.title_key("a", "nil"), true, "a nil dir is not the word nil")
+  check.eq(t.title_key("a", "b"), t.title_key("a", "b"))
 end
 
 cases.resume_argv_shape = function(check)

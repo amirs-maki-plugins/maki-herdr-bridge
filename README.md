@@ -95,8 +95,9 @@ maki = [
 ```
 
 Then reload the Herdr config. Herdr caps metadata text at 80 characters and
-trims it. An empty title clears both the title and the token. The `dir` token
-is the last component of the session's working directory.
+trims it. An empty title clears the title and the `session` token, and so does
+maki's placeholder title `New session`. The `dir` token is the last component
+of the session's working directory.
 
 The plugin does not set a display name. The agent row shows the name Herdr
 detects, `maki`.
@@ -107,7 +108,7 @@ detects, `maki`.
   state reports still work.
 - `HERDR_ENV=1`, `HERDR_BIN_PATH`, and `HERDR_PANE_ID` in the environment.
   Herdr sets all three in every pane it manages.
-- maki 0.7.0 or newer.
+- maki 0.7.4 or newer.
 - The `run` permission, for the two `herdr` jobs. The restore handler also
   needs `session_read` to see the chat input, `input` to clear it, and `agent`
   and `session_write` because maki prices a text change like a message. The
@@ -167,6 +168,6 @@ config's, which is why the spec command lives in the package.
 ## Tests
 
 `lua/herdr_bridge_spec.lua` covers the pure helpers: the status map, the
-sequence counter, the deduplication key, the title normalization, both command
-line shapes, and the restore line matcher. Run it with `/herdr-bridge-spec`
-after installing.
+sequence counter, both deduplication keys, the title normalization and
+placeholder filter, both command line shapes, and the restore line matcher.
+Run it with `/herdr-bridge-spec` after installing.
