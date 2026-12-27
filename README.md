@@ -15,7 +15,7 @@ install prompt:
 
 ```lua
 maki.pack.add({
-  { src = "https://github.com/amirs-maki-plugins/maki-herdr-bridge", version = "v1.1.0" },
+  { src = "https://github.com/amirs-maki-plugins/maki-herdr-bridge", version = "v1.1.1" },
 })
 ```
 
